@@ -1,0 +1,215 @@
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 90a05df6..4bd38f75 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -8,6 +8,7 @@ import en from "../locales/en.js";
+ 
+ import * as checks from "./checks.js";
+ import * as parse from "./parse.js";
++import { type ZodError, ZodRealError } from "./errors.js";
+ 
+ // Register English as the default locale on first ZodType construction. Hooked into the `ZodType` `$constructor` (rather than a top-level `config(en())` in `external.ts`) so bundlers honoring `sideEffects: false` can't tree-shake it out — see #5953, #5725. An explicit `z.config(z.locales.xx())` call wins regardless of order, since this only sets the default when none is present.
+ function _ensureDefaultLocale(): void {
+@@ -130,6 +131,10 @@ export interface ZodType<
+   ): ZodPipe<this, ZodTransform<Awaited<NewOut>, core.output<this>>>;
+   catch(def: core.output<this>): ZodCatch<this>;
+   catch(def: (ctx: core.$ZodCatchCtx) => core.output<this>): ZodCatch<this>;
++  recover<Out = core.output<this>>(
++    strategies: ZodRecoverStrategy<core.input<this>, Out> | readonly ZodRecoverStrategy<core.input<this>, Out>[],
++    options?: ZodRecoverOptions<Out>
++  ): ZodRecover<this, Out>;
+   pipe<T extends core.$ZodType<any, core.output<this>>>(
+     target: T | core.$ZodType<any, core.output<this>>
+   ): ZodPipe<this, T>;
+@@ -251,6 +256,9 @@ export const ZodType: core.$constructor<ZodType> = /*@__PURE__*/ core.$construct
+     catch(params) {
+       return _catch(this, params);
+     },
++    recover(strategies: any, options?: any) {
++      return recover(this, strategies, options);
++    },
+     pipe(target) {
+       return pipe(this, target);
+     },
+@@ -2468,6 +2476,181 @@ function _catch<T extends core.SomeType>(
+ }
+ export { _catch as catch };
+ 
++export interface ZodRecoverContext<In = unknown> {
++  input: In;
++  error: ZodError<In>;
++  attempt: number;
++}
++
++export type ZodRecoverStrategy<In = unknown, Out = unknown> =
++  | core.$ZodType<Out, any>
++  | ((ctx: ZodRecoverContext<In>) => util.MaybeAsync<Out>);
++
++export interface ZodRecoverOptions<Out = unknown> {
++  validateWith?: core.$ZodType<Out, any> | undefined;
++  onRecover?: ((event: {
++    input: unknown;
++    attempt: number;
++    primaryError: ZodError<unknown>;
++    recoveredValue: Out;
++  }) => void) | undefined;
++}
++
++export interface ZodRecoverDef<T extends core.SomeType = core.$ZodType, Out = core.output<T>>
++  extends core.$ZodTypeDef {
++  type: "custom";
++  innerType: T;
++  strategies: readonly ZodRecoverStrategy<any, Out>[];
++  options: ZodRecoverOptions<Out>;
++}
++
++export interface ZodRecoverInternals<T extends core.SomeType = core.$ZodType, Out = core.output<T>>
++  extends core.$ZodTypeInternals<Out, core.input<T>> {
++  def: ZodRecoverDef<T, Out>;
++}
++
++export interface ZodRecover<T extends core.SomeType = core.$ZodType, Out = core.output<T>>
++  extends _ZodType<ZodRecoverInternals<T, Out>> {
++  "~standard": ZodStandardSchemaWithJSON<this>;
++  unwrap(): T;
++}
++
++function isZodSchemaLike(val: unknown): val is core.$ZodType {
++  return typeof val === "object" && val !== null && "_zod" in val && typeof (val as any)._zod?.run === "function";
++}
++
++function maybeThen<T, R>(val: util.MaybeAsync<T>, fn: (resolved: T) => util.MaybeAsync<R>): util.MaybeAsync<R> {
++  if (val instanceof Promise) return val.then(fn);
++  return fn(val);
++}
++
++export const ZodRecover: core.$constructor<ZodRecover> = /*@__PURE__*/ core.$constructor(
++  "ZodRecover",
++  (inst, def) => {
++    ZodType.init(inst, def);
++    inst.unwrap = () => def.innerType;
++
++    inst._zod.parse = (payload, ctx) => {
++      const primaryInput = payload.value;
++      const primaryRun = def.innerType._zod.run({ value: primaryInput, issues: [] }, ctx);
++
++      return maybeThen(primaryRun, (primaryRes) => {
++        if (!primaryRes.issues.length) {
++          payload.value = primaryRes.value;
++          return payload;
++        }
++
++        const finalizedPrimaryIssues = primaryRes.issues.map((iss) =>
++          core.util.finalizeIssue(iss, ctx, core.config())
++        );
++        const primaryError = new ZodRealError(finalizedPrimaryIssues);
++        const failureIssues: core.$ZodRawIssue[] = [...primaryRes.issues];
++
++        const runStrategy = (index: number): util.MaybeAsync<core.ParsePayload> => {
++          if (index >= def.strategies.length) {
++            payload.issues.push(...failureIssues);
++            return payload;
++          }
++
++          const strategy = def.strategies[index]!;
++          const tryValidateAndComplete = (candidate: unknown): util.MaybeAsync<core.ParsePayload> => {
++            if (!def.options.validateWith) {
++              def.options.onRecover?.({
++                input: primaryInput,
++                attempt: index,
++                primaryError,
++                recoveredValue: candidate,
++              });
++              payload.value = candidate;
++              return payload;
++            }
++
++            const validated = def.options.validateWith._zod.run({ value: candidate, issues: [] }, ctx);
++            return maybeThen(validated, (valRes) => {
++              if (valRes.issues.length) {
++                failureIssues.push(...valRes.issues);
++                return runStrategy(index + 1);
++              }
++              def.options.onRecover?.({
++                input: primaryInput,
++                attempt: index,
++                primaryError,
++                recoveredValue: valRes.value,
++              });
++              payload.value = valRes.value;
++              return payload;
++            });
++          };
++
++          if (typeof strategy !== "function" && isZodSchemaLike(strategy)) {
++            const stratRes = strategy._zod.run({ value: primaryInput, issues: [] }, ctx);
++            return maybeThen(stratRes, (res) => {
++              if (res.issues.length) {
++                failureIssues.push(...res.issues);
++                return runStrategy(index + 1);
++              }
++              return tryValidateAndComplete(res.value);
++            });
++          }
++
++          if (typeof strategy !== "function") {
++            failureIssues.push({
++              code: "custom",
++              input: primaryInput,
++              message: "Invalid recovery strategy",
++            });
++            return runStrategy(index + 1);
++          }
++
++          try {
++            const fnOut = strategy({ input: primaryInput, error: primaryError, attempt: index });
++            if (fnOut instanceof Promise) {
++              return fnOut.then(
++                (resolved) => tryValidateAndComplete(resolved),
++                (err) => {
++                  failureIssues.push({
++                    code: "custom",
++                    input: primaryInput,
++                    message: err instanceof Error ? err.message : String(err),
++                  });
++                  return runStrategy(index + 1);
++                }
++              );
++            }
++            return tryValidateAndComplete(fnOut);
++          } catch (err) {
++            failureIssues.push({
++              code: "custom",
++              input: primaryInput,
++              message: err instanceof Error ? err.message : String(err),
++            });
++            return runStrategy(index + 1);
++          }
++        };
++
++        return runStrategy(0);
++      });
++    };
++  }
++);
++
++export function recover<T extends core.SomeType, Out = core.output<T>>(
++  primary: T,
++  strategies: ZodRecoverStrategy<core.input<T>, Out> | readonly ZodRecoverStrategy<core.input<T>, Out>[],
++  options: ZodRecoverOptions<Out> = {}
++): ZodRecover<T, Out> {
++  const list = Array.isArray(strategies) ? [...strategies] : [strategies as ZodRecoverStrategy<any, Out>];
++  if (list.length === 0) {
++    throw new Error("recover() requires at least one recovery strategy");
++  }
++  return new ZodRecover({
++    type: "custom",
++    innerType: primary as any,
++    strategies: list as any,
++    options: options as any,
++  }) as any;
++}
++
+ // ZodNaN
+ export interface ZodNaN extends _ZodType<core.$ZodNaNInternals>, core.$ZodNaN {
+   "~standard": ZodStandardSchemaWithJSON<this>;

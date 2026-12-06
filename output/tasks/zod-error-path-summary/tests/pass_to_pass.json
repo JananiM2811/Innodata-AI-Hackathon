@@ -1,0 +1,4 @@
+[
+  "packages/zod/src/v4/classic/tests/error-utils.test.ts",
+  "packages/zod/src/v4/classic/tests/error.test.ts"
+]

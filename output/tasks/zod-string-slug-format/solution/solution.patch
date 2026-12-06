@@ -1,0 +1,47 @@
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 90a05df6..f5bf4eed 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -1065,6 +1065,42 @@ export function hex(_params?: string | core.$ZodStringFormatParams): ZodCustomSt
+   return core._stringFormat(ZodCustomStringFormat, "hex", core.regexes.hex, _params) as any;
+ }
+ 
++export interface ZodSlugParams extends core.$ZodStringFormatParams {
++  separator?: "-" | "_";
++  maxSegmentLength?: number;
++  allowUppercase?: boolean;
++  allowNumericSegments?: boolean;
++}
++
++export function slug(_params?: string | ZodSlugParams): ZodCustomStringFormat<"slug"> {
++  const paramsObj: ZodSlugParams = typeof _params === "string" ? { error: _params } : (_params ?? {});
++  const separator = paramsObj.separator ?? "-";
++  if (separator !== "-" && separator !== "_") {
++    throw new Error(`Unsupported slug separator: ${String(separator)}`);
++  }
++  const maxSegmentLength = paramsObj.maxSegmentLength;
++  if (maxSegmentLength !== undefined && (!Number.isInteger(maxSegmentLength) || maxSegmentLength < 1)) {
++    throw new Error(`maxSegmentLength must be a positive integer, received: ${String(maxSegmentLength)}`);
++  }
++  const allowUppercase = paramsObj.allowUppercase ?? false;
++  const allowNumericSegments = paramsObj.allowNumericSegments ?? true;
++  const segmentPattern = allowUppercase ? /^[A-Za-z0-9]+$/ : /^[a-z0-9]+$/;
++
++  const validateSlug = (val: string): boolean => {
++    if (val.length === 0) return false;
++    const segments = val.split(separator);
++    for (const seg of segments) {
++      if (seg.length === 0) return false;
++      if (!segmentPattern.test(seg)) return false;
++      if (!allowNumericSegments && /^[0-9]+$/.test(seg)) return false;
++      if (maxSegmentLength !== undefined && seg.length > maxSegmentLength) return false;
++    }
++    return true;
++  };
++
++  return core._stringFormat(ZodCustomStringFormat, "slug", validateSlug, _params) as any;
++}
++
+ export function hash<Alg extends util.HashAlgorithm, Enc extends util.HashEncoding = "hex">(
+   alg: Alg,
+   params?: {

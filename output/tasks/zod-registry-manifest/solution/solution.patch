@@ -1,0 +1,197 @@
+diff --git a/packages/zod/src/v4/classic/external.ts b/packages/zod/src/v4/classic/external.ts
+index 95ee454a..ca9e36d6 100644
+--- a/packages/zod/src/v4/classic/external.ts
++++ b/packages/zod/src/v4/classic/external.ts
+@@ -32,7 +32,13 @@ export {
+   ZodCompileUnsupportedError,
+   getDiscriminatedOption,
+ } from "../core/index.js";
+-export { toJSONSchema } from "../core/json-schema-processors.js";
++export {
++  toJSONSchema,
++  exportRegistryManifest,
++  type RegistryManifest,
++  type RegistryManifestEntry,
++  type RegistryManifestOptions,
++} from "../core/json-schema-processors.js";
+ export { fromJSONSchema } from "./from-json-schema.js";
+ export { deepPartial } from "./deep-partial.js";
+ // Types and values both, from one module — re-exporting the types from core would collide.
+diff --git a/packages/zod/src/v4/core/index.ts b/packages/zod/src/v4/core/index.ts
+index f5bc49ef..0dc51743 100644
+--- a/packages/zod/src/v4/core/index.ts
++++ b/packages/zod/src/v4/core/index.ts
+@@ -14,6 +14,12 @@ export * from "./doc.js";
+ export * from "./compile.js";
+ export * from "./api.js";
+ export * from "./to-json-schema.js";
+-export { toJSONSchema } from "./json-schema-processors.js";
++export {
++  toJSONSchema,
++  exportRegistryManifest,
++  type RegistryManifest,
++  type RegistryManifestEntry,
++  type RegistryManifestOptions,
++} from "./json-schema-processors.js";
+ export { JSONSchemaGenerator } from "./json-schema-generator.js";
+ export * as JSONSchema from "./json-schema.js";
+diff --git a/packages/zod/src/v4/core/json-schema-processors.ts b/packages/zod/src/v4/core/json-schema-processors.ts
+index e69f9073..8fa75d29 100644
+--- a/packages/zod/src/v4/core/json-schema-processors.ts
++++ b/packages/zod/src/v4/core/json-schema-processors.ts
+@@ -19,6 +19,95 @@ import {
+ } from "./to-json-schema.js";
+ import { assignProp, getEnumValues } from "./util.js";
+ 
++export interface RegistryManifestOptions<
++  Meta extends Record<string, any> | undefined = Record<string, any> | undefined,
++  S extends schemas.$ZodType = schemas.$ZodType,
++> {
++  version?: string | undefined;
++  includeJsonSchema?: boolean | undefined;
++  target?: ToJSONSchemaParams["target"] | undefined;
++  unrepresentable?: ToJSONSchemaParams["unrepresentable"] | undefined;
++  strictIds?: boolean | undefined;
++  filter?: ((entry: { schema: S; meta: Meta | undefined }) => boolean) | undefined;
++}
++
++export interface RegistryManifestEntry {
++  id: string;
++  meta: Record<string, unknown>;
++  jsonSchema?: JSONSchema.BaseSchema | undefined;
++}
++
++export interface RegistryManifest {
++  version: string;
++  count: number;
++  entries: Record<string, RegistryManifestEntry>;
++}
++
++export function exportRegistryManifest<
++  Meta extends Record<string, any> | undefined = Record<string, any> | undefined,
++  S extends schemas.$ZodType = schemas.$ZodType,
++>(registry: $ZodRegistry<Meta, S>, options: RegistryManifestOptions<Meta, S> = {}): RegistryManifest {
++  const {
++    version = "1.0.0",
++    includeJsonSchema = true,
++    target,
++    unrepresentable = "any",
++    strictIds = false,
++    filter,
++  } = options;
++
++  if (strictIds && registry._duplicateIds.size > 0) {
++    throw new Error(`Duplicate registry IDs detected: ${[...registry._duplicateIds].sort().join(", ")}`);
++  }
++
++  let anonCounter = 0;
++  const collected: Array<[string, RegistryManifestEntry]> = [];
++  const seenIds = new Set<string>();
++
++  for (const [schema, meta] of registry.entries()) {
++    if (filter && !filter({ schema, meta: meta as any })) continue;
++
++    const metaObj: Record<string, unknown> = meta && typeof meta === "object" ? { ...meta } : {};
++    const rawId = typeof metaObj.id === "string" && metaObj.id.length > 0 ? metaObj.id : undefined;
++
++    if (strictIds && !rawId) {
++      throw new Error("All manifest entries must define a non-empty string 'id' when strictIds is true");
++    }
++
++    const id = rawId ?? `anonymous_${++anonCounter}`;
++    if (seenIds.has(id)) {
++      if (strictIds) {
++        throw new Error(`Duplicate manifest ID: ${id}`);
++      }
++      continue;
++    }
++    seenIds.add(id);
++
++    const entry: RegistryManifestEntry = { id, meta: metaObj };
++    if (includeJsonSchema) {
++      const jsonParams: ToJSONSchemaParams = {
++        unrepresentable,
++        metadata: { get: () => undefined, has: () => false } as any,
++      };
++      if (target !== undefined) jsonParams.target = target;
++      entry.jsonSchema = toJSONSchema(schema, jsonParams);
++    }
++    collected.push([id, entry]);
++  }
++
++  collected.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
++  const entries: Record<string, RegistryManifestEntry> = {};
++  for (const [id, entry] of collected) {
++    entries[id] = entry;
++  }
++
++  return {
++    version,
++    count: collected.length,
++    entries,
++  };
++}
++
+ const formatMap: Partial<Record<checks.$ZodStringFormats, string | undefined>> = {
+   guid: "uuid",
+   url: "uri",
+diff --git a/packages/zod/src/v4/core/registries.ts b/packages/zod/src/v4/core/registries.ts
+index cdd19e79..b049dc7a 100644
+--- a/packages/zod/src/v4/core/registries.ts
++++ b/packages/zod/src/v4/core/registries.ts
+@@ -29,6 +29,8 @@ export class $ZodRegistry<Meta extends MetadataType = MetadataType, Schema exten
+   _schema!: Schema;
+   _map: WeakMap<Schema, $replace<Meta, Schema>> = new WeakMap();
+   _idmap: Map<string, Schema> = new Map();
++  _schemas: Set<Schema> = new Set();
++  _duplicateIds: Set<string> = new Set();
+ 
+   add<S extends Schema>(
+     schema: S,
+@@ -36,8 +38,13 @@ export class $ZodRegistry<Meta extends MetadataType = MetadataType, Schema exten
+   ): this {
+     const meta: any = _meta[0];
+     this._map.set(schema, meta!);
+-    if (meta && typeof meta === "object" && "id" in meta) {
+-      this._idmap.set(meta.id!, schema);
++    this._schemas.add(schema);
++    if (meta && typeof meta === "object" && "id" in meta && typeof meta.id === "string" && meta.id.length > 0) {
++      const existing = this._idmap.get(meta.id);
++      if (existing && existing !== schema) {
++        this._duplicateIds.add(meta.id);
++      }
++      this._idmap.set(meta.id, schema);
+     }
+     return this as any;
+   }
+@@ -45,6 +52,8 @@ export class $ZodRegistry<Meta extends MetadataType = MetadataType, Schema exten
+   clear(): this {
+     this._map = new WeakMap();
+     this._idmap = new Map();
++    this._schemas.clear();
++    this._duplicateIds.clear();
+     return this;
+   }
+ 
+@@ -52,11 +61,21 @@ export class $ZodRegistry<Meta extends MetadataType = MetadataType, Schema exten
+     const meta: any = this._map.get(schema);
+     if (meta && typeof meta === "object" && "id" in meta) {
+       this._idmap.delete(meta.id!);
++      this._duplicateIds.delete(meta.id!);
+     }
++    this._schemas.delete(schema);
+     this._map.delete(schema);
+     return this;
+   }
+ 
++  entries(): Array<[Schema, $replace<Meta, Schema> | undefined]> {
++    const out: Array<[Schema, $replace<Meta, Schema> | undefined]> = [];
++    for (const schema of this._schemas) {
++      out.push([schema, this.get(schema)]);
++    }
++    return out;
++  }
++
+   get<S extends Schema>(schema: S): $replace<Meta, S> | undefined {
+     // return this._map.get(schema) as any;
+ 

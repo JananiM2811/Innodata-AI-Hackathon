@@ -1,0 +1,22 @@
+{
+  "name": "innodata-coding-task-factory",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Automated Coding Task Factory for Harbor v0.25.x (Innodata AI Hackathon - Track 1)",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "factory": "node dist/cli.js",
+    "generate": "node --experimental-strip-types src/cli.ts generate",
+    "verify": "node --experimental-strip-types src/cli.ts verify",
+    "run:all": "node --experimental-strip-types src/cli.ts all"
+  },
+  "dependencies": {
+    "typescript": "^5.7.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0"
+  }
+}
+

@@ -1,0 +1,66 @@
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 90a05df6..d8ac0a8d 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -1618,8 +1618,20 @@ export interface ZodObject<
+     },
+     Config
+   >;
++
++  redact<M extends Partial<Record<keyof Shape, boolean>>>(
++    mask: M & Record<Exclude<keyof M, keyof Shape>, never>
++  ): ZodPipe<this, ZodTransform<ZodRedactedOutput<core.output<this>, M, string>, core.output<this>>>;
++  redact<M extends Partial<Record<keyof Shape, boolean>>, R>(
++    mask: M & Record<Exclude<keyof M, keyof Shape>, never>,
++    replacement: R | ((value: unknown, key: string) => R)
++  ): ZodPipe<this, ZodTransform<ZodRedactedOutput<core.output<this>, M, R>, core.output<this>>>;
+ }
+ 
++export type ZodRedactedOutput<Out extends Record<string, any>, M extends Record<string, any>, R> = {
++  [K in keyof Out]: K extends keyof M ? (M[K] extends true ? R : Out[K]) : Out[K];
++};
++
+ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$constructor<ZodObject>(
+   "ZodObject",
+   (inst, def) => {
+@@ -1673,9 +1685,40 @@ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$const
+     required(...args) {
+       return util.required(ZodNonOptional, this, args[0]);
+     },
++    redact(mask: any, replacement?: any) {
++      return redact(this, mask, replacement);
++    },
+   }
+ );
+ 
++export function redact<T extends ZodObject<any, any>, M extends Partial<Record<keyof T["shape"], boolean>>>(
++  schema: T,
++  mask: M & Record<Exclude<keyof M, keyof T["shape"]>, never>
++): ZodPipe<T, ZodTransform<ZodRedactedOutput<core.output<T>, M, string>, core.output<T>>>;
++export function redact<T extends ZodObject<any, any>, M extends Partial<Record<keyof T["shape"], boolean>>, R>(
++  schema: T,
++  mask: M & Record<Exclude<keyof M, keyof T["shape"]>, never>,
++  replacement: R | ((value: unknown, key: string) => R)
++): ZodPipe<T, ZodTransform<ZodRedactedOutput<core.output<T>, M, R>, core.output<T>>>;
++export function redact(schema: ZodObject<any, any>, mask: Record<string, unknown>, replacement: any = "[REDACTED]") {
++  const shape = schema._zod.def.shape;
++  const maskKeys = Reflect.ownKeys(mask) as string[];
++  for (const key of maskKeys) {
++    if (!Object.prototype.hasOwnProperty.call(shape, key)) {
++      throw new Error(`Unrecognized key: "${String(key)}"`);
++    }
++  }
++  return schema.transform((val: Record<string, unknown>) => {
++    const out: Record<string, unknown> = { ...val };
++    for (const key of maskKeys) {
++      if (!mask[key]) continue;
++      if (!Object.prototype.hasOwnProperty.call(out, key)) continue;
++      out[key] = typeof replacement === "function" ? replacement(out[key], key) : replacement;
++    }
++    return out;
++  }) as any;
++}
++
+ export function object<T extends core.$ZodLooseShape = Partial<Record<never, core.SomeType>>>(
+   shape?: T,
+   params?: string | core.$ZodObjectParams

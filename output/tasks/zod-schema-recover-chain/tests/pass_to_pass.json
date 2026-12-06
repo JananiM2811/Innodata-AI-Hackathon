@@ -1,0 +1,5 @@
+[
+  "packages/zod/src/v4/classic/tests/async-parsing.test.ts",
+  "packages/zod/src/v4/classic/tests/catch.test.ts",
+  "packages/zod/src/v4/classic/tests/default.test.ts"
+]

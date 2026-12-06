@@ -1,0 +1,5 @@
+[
+  "packages/zod/src/v4/classic/tests/deep-partial.test.ts",
+  "packages/zod/src/v4/classic/tests/object.test.ts",
+  "packages/zod/src/v4/classic/tests/transform.test.ts"
+]

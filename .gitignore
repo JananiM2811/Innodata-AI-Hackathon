@@ -1,0 +1,7 @@
+node_modules/
+dist/
+repos/
+output/.scratch/
+*.log
+.DS_Store
+

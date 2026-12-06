@@ -1,0 +1,95 @@
+diff --git a/packages/zod/src/v4/classic/external.ts b/packages/zod/src/v4/classic/external.ts
+index 95ee454a..8dad0ed9 100644
+--- a/packages/zod/src/v4/classic/external.ts
++++ b/packages/zod/src/v4/classic/external.ts
+@@ -23,6 +23,10 @@ export {
+   prettifyError,
+   formatError,
+   flattenError,
++  summarizeError,
++  type ZodErrorSummary,
++  type ZodErrorPathBucket,
++  type SummarizeErrorOptions,
+   TimePrecision,
+   util,
+   NEVER,
+diff --git a/packages/zod/src/v4/core/errors.ts b/packages/zod/src/v4/core/errors.ts
+index 862d0e4d..cdc9fb14 100644
+--- a/packages/zod/src/v4/core/errors.ts
++++ b/packages/zod/src/v4/core/errors.ts
+@@ -544,3 +544,75 @@ export function prettifyError(error: StandardSchemaV1.FailureResult): string {
+   // Convert Map to formatted string
+   return lines.join("\n");
+ }
++
++export interface SummarizeErrorOptions {
++  maxIssuesPerPath?: number | undefined;
++  includeRoot?: boolean | undefined;
++  rootKey?: string | undefined;
++}
++
++export interface ZodErrorPathBucket {
++  count: number;
++  codes: string[];
++  messages: string[];
++}
++
++export interface ZodErrorSummary {
++  totalIssues: number;
++  pathCount: number;
++  byPath: Record<string, ZodErrorPathBucket>;
++  byCode: Record<string, number>;
++  topPaths: string[];
++}
++
++export function summarizeError(
++  error: StandardSchemaV1.FailureResult,
++  options: SummarizeErrorOptions = {}
++): ZodErrorSummary {
++  const { maxIssuesPerPath, includeRoot = true, rootKey = "_root" } = options;
++  if (maxIssuesPerPath !== undefined && (!Number.isInteger(maxIssuesPerPath) || maxIssuesPerPath < 1)) {
++    throw new Error(`maxIssuesPerPath must be a positive integer, received: ${String(maxIssuesPerPath)}`);
++  }
++
++  const byPath: Record<string, ZodErrorPathBucket> = Object.create(null);
++  const byCode: Record<string, number> = Object.create(null);
++
++  for (const issue of error.issues) {
++    const code = typeof (issue as any).code === "string" && (issue as any).code.length > 0 ? (issue as any).code : "custom";
++    byCode[code] = (byCode[code] ?? 0) + 1;
++
++    const rawPath = issue.path ?? [];
++    const isRoot = rawPath.length === 0;
++    if (isRoot && !includeRoot) {
++      continue;
++    }
++
++    const pathKey = isRoot ? rootKey : toDotPath(rawPath);
++    let bucket = byPath[pathKey];
++    if (!bucket) {
++      bucket = { count: 0, codes: [], messages: [] };
++      byPath[pathKey] = bucket;
++    }
++    bucket.count += 1;
++    if (!bucket.codes.includes(code)) {
++      bucket.codes.push(code);
++    }
++    if (maxIssuesPerPath === undefined || bucket.messages.length < maxIssuesPerPath) {
++      bucket.messages.push(issue.message);
++    }
++  }
++
++  const topPaths = Object.keys(byPath).sort((a, b) => {
++    const diff = byPath[b]!.count - byPath[a]!.count;
++    if (diff !== 0) return diff;
++    return a < b ? -1 : a > b ? 1 : 0;
++  });
++
++  return {
++    totalIssues: error.issues.length,
++    pathCount: topPaths.length,
++    byPath: { ...byPath },
++    byCode: { ...byCode },
++    topPaths,
++  };
++}

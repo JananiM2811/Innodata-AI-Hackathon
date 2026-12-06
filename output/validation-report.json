@@ -1,0 +1,435 @@
+{
+  "repoName": "colinhacks/zod",
+  "baseCommit": "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653",
+  "tagOrRef": "v4.5.4",
+  "mode": "ast",
+  "generatedAt": "2026-12-06T06:39:52.664Z",
+  "tasks": [
+    {
+      "taskId": "zod-string-slug-format",
+      "axis": "validation_rule",
+      "baseCommit": "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653",
+      "nop": {
+        "featureTests": {
+          "exitCode": 1,
+          "passedFiles": 0,
+          "failedFiles": 1,
+          "totalTests": 4,
+          "passedTests": 0,
+          "failedTests": 4,
+          "typeErrors": 0,
+          "durationMs": 2914,
+          "rawSummary": "JSON report written to D:/hackathon/output/.scratch/vitest-json/zod-string-slug-format_nop_f2p.json\n\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m"
+        },
+        "regressionTests": {
+          "exitCode": 0,
+          "passedFiles": 7,
+          "failedFiles": 0,
+          "totalTests": 220,
+          "passedTests": 220,
+          "failedTests": 0,
+          "typeErrors": 0,
+          "durationMs": 4572,
+          "rawSummary": "JSON report written to D:/hackathon/output/.scratch/vitest-json/zod-string-slug-format_nop_p2p.json\n\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m"
+        },
+        "reward": 0,
+        "passedMatrixExpectation": true
+      },
+      "oracle": {
+        "featureTests": {
+          "exitCode": 0,
+          "passedFiles": 1,
+          "failedFiles": 0,
+          "totalTests": 4,
+          "passedTests": 4,
+          "failedTests": 0,
+          "typeErrors": 0,
+          "durationMs": 2897,
+          "rawSummary": "JSON report written to D:/hackathon/output/.scratch/vitest-json/zod-string-slug-format_oracle_f2p.json\n\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m"
+        },
+        "regressionTests": {
+          "exitCode": 0,
+          "passedFiles": 7,
+          "failedFiles": 0,
+          "totalTests": 220,
+          "passedTests": 220,
+          "failedTests": 0,
+          "typeErrors": 0,
+          "durationMs": 4891,
+          "rawSummary": "JSON report written to D:/hackathon/output/.scratch/vitest-json/zod-string-slug-format_oracle_p2p.json\n\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m"
+        },
+        "reward": 1,
+        "passedMatrixExpectation": true
+      },
+      "mutations": {
+        "total": 3,
+        "killed": 3,
+        "killRate": 1,
+        "results": [
+          {
+            "mutantId": "slug-ignore-separator-option",
+            "description": "Hardcode separator to '-' and ignore configured separator option",
+            "killed": true,
+            "failedTests": 1,
+            "totalTests": 4
+          },
+          {
+            "mutantId": "slug-ignore-numeric-flag",
+            "description": "Ignore allowNumericSegments=false check",
+            "killed": true,
+            "failedTests": 1,
+            "totalTests": 4
+          },
+          {
+            "mutantId": "slug-off-by-one-segment-length",
+            "description": "Off-by-one on maxSegmentLength boundary",
+            "killed": true,
+            "failedTests": 1,
+            "totalTests": 4
+          }
+        ]
+      }
+    },
+    {
+      "taskId": "zod-object-redact",
+      "axis": "structural_transform",
+      "baseCommit": "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653",
+      "nop": {
+        "featureTests": {
+          "exitCode": 1,
+          "passedFiles": 0,
+          "failedFiles": 1,
+          "totalTests": 3,
+          "passedTests": 0,
+          "failedTests": 3,
+          "typeErrors": 0,
+          "durationMs": 2420,
+          "rawSummary": "JSON report written to D:/hackathon/output/.scratch/vitest-json/zod-object-redact_nop_f2p.json\n\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m"
+        },
+        "regressionTests": {
+          "exitCode": 0,
+          "passedFiles": 8,
+          "failedFiles": 0,
+          "totalTests": 143,
+          "passedTests": 143,
+          "failedTests": 0,
+          "typeErrors": 0,
+          "durationMs": 2734,
+          "rawSummary": "JSON report written to D:/hackathon/output/.scratch/vitest-json/zod-object-redact_nop_p2p.json\n\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m"
+        },
+        "reward": 0,
+        "passedMatrixExpectation": true
+      },
+      "oracle": {
+        "featureTests": {
+          "exitCode": 0,
+          "passedFiles": 1,
+          "failedFiles": 0,
+          "totalTests": 3,
+          "passedTests": 3,
+          "failedTests": 0,
+          "typeErrors": 0,
+          "durationMs": 2351,
+          "rawSummary": "JSON report written to D:/hackathon/output/.scratch/vitest-json/zod-object-redact_oracle_f2p.json\n\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m"
+        },
+        "regressionTests": {
+          "exitCode": 0,
+          "passedFiles": 8,
+          "failedFiles": 0,
+          "totalTests": 143,
+          "passedTests": 143,
+          "failedTests": 0,
+          "typeErrors": 0,
+          "durationMs": 3069,
+          "rawSummary": "JSON report written to D:/hackathon/output/.scratch/vitest-json/zod-object-redact_oracle_p2p.json\n\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m"
+        },
+        "reward": 1,
+        "passedMatrixExpectation": true
+      },
+      "mutations": {
+        "total": 3,
+        "killed": 3,
+        "killRate": 1,
+        "results": [
+          {
+            "mutantId": "redact-materialize-absent-optional",
+            "description": "Redact even when optional key is absent from parsed object",
+            "killed": true,
+            "failedTests": 1,
+            "totalTests": 3
+          },
+          {
+            "mutantId": "redact-ignore-false-mask",
+            "description": "Redact keys even when mask[key] is false",
+            "killed": true,
+            "failedTests": 1,
+            "totalTests": 3
+          },
+          {
+            "mutantId": "redact-skip-unknown-key-guard",
+            "description": "Skip throwing on unrecognized mask key",
+            "killed": true,
+            "failedTests": 1,
+            "totalTests": 3
+          }
+        ]
+      }
+    },
+    {
+      "taskId": "zod-error-path-summary",
+      "axis": "error_diagnostics",
+      "baseCommit": "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653",
+      "nop": {
+        "featureTests": {
+          "exitCode": 1,
+          "passedFiles": 0,
+          "failedFiles": 1,
+          "totalTests": 3,
+          "passedTests": 0,
+          "failedTests": 3,
+          "typeErrors": 0,
+          "durationMs": 3109,
+          "rawSummary": "JSON report written to D:/hackathon/output/.scratch/vitest-json/zod-error-path-summary_nop_f2p.json\n\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m"
+        },
+        "regressionTests": {
+          "exitCode": 0,
+          "passedFiles": 2,
+          "failedFiles": 0,
+          "totalTests": 77,
+          "passedTests": 77,
+          "failedTests": 0,
+          "typeErrors": 0,
+          "durationMs": 2849,
+          "rawSummary": "JSON report written to D:/hackathon/output/.scratch/vitest-json/zod-error-path-summary_nop_p2p.json\n\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m"
+        },
+        "reward": 0,
+        "passedMatrixExpectation": true
+      },
+      "oracle": {
+        "featureTests": {
+          "exitCode": 0,
+          "passedFiles": 1,
+          "failedFiles": 0,
+          "totalTests": 3,
+          "passedTests": 3,
+          "failedTests": 0,
+          "typeErrors": 0,
+          "durationMs": 2802,
+          "rawSummary": "JSON report written to D:/hackathon/output/.scratch/vitest-json/zod-error-path-summary_oracle_f2p.json\n\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m"
+        },
+        "regressionTests": {
+          "exitCode": 0,
+          "passedFiles": 2,
+          "failedFiles": 0,
+          "totalTests": 77,
+          "passedTests": 77,
+          "failedTests": 0,
+          "typeErrors": 0,
+          "durationMs": 3031,
+          "rawSummary": "JSON report written to D:/hackathon/output/.scratch/vitest-json/zod-error-path-summary_oracle_p2p.json\n\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m"
+        },
+        "reward": 1,
+        "passedMatrixExpectation": true
+      },
+      "mutations": {
+        "total": 3,
+        "killed": 3,
+        "killRate": 1,
+        "results": [
+          {
+            "mutantId": "summary-skip-code-dedup",
+            "description": "Push duplicate issue codes instead of deduplicating per path",
+            "killed": true,
+            "failedTests": 1,
+            "totalTests": 3
+          },
+          {
+            "mutantId": "summary-reverse-sort",
+            "description": "Sort topPaths ascending by count instead of descending",
+            "killed": true,
+            "failedTests": 1,
+            "totalTests": 3
+          },
+          {
+            "mutantId": "summary-ignore-include-root",
+            "description": "Ignore includeRoot=false option",
+            "killed": true,
+            "failedTests": 1,
+            "totalTests": 3
+          }
+        ]
+      }
+    },
+    {
+      "taskId": "zod-schema-recover-chain",
+      "axis": "execution_recovery",
+      "baseCommit": "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653",
+      "nop": {
+        "featureTests": {
+          "exitCode": 1,
+          "passedFiles": 0,
+          "failedFiles": 1,
+          "totalTests": 3,
+          "passedTests": 0,
+          "failedTests": 3,
+          "typeErrors": 0,
+          "durationMs": 2364,
+          "rawSummary": "JSON report written to D:/hackathon/output/.scratch/vitest-json/zod-schema-recover-chain_nop_f2p.json\n\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m"
+        },
+        "regressionTests": {
+          "exitCode": 0,
+          "passedFiles": 3,
+          "failedFiles": 0,
+          "totalTests": 77,
+          "passedTests": 77,
+          "failedTests": 0,
+          "typeErrors": 0,
+          "durationMs": 3152,
+          "rawSummary": "JSON report written to D:/hackathon/output/.scratch/vitest-json/zod-schema-recover-chain_nop_p2p.json\n\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m"
+        },
+        "reward": 0,
+        "passedMatrixExpectation": true
+      },
+      "oracle": {
+        "featureTests": {
+          "exitCode": 0,
+          "passedFiles": 1,
+          "failedFiles": 0,
+          "totalTests": 3,
+          "passedTests": 3,
+          "failedTests": 0,
+          "typeErrors": 0,
+          "durationMs": 2090,
+          "rawSummary": "JSON report written to D:/hackathon/output/.scratch/vitest-json/zod-schema-recover-chain_oracle_f2p.json\n\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m"
+        },
+        "regressionTests": {
+          "exitCode": 0,
+          "passedFiles": 3,
+          "failedFiles": 0,
+          "totalTests": 77,
+          "passedTests": 77,
+          "failedTests": 0,
+          "typeErrors": 0,
+          "durationMs": 3460,
+          "rawSummary": "JSON report written to D:/hackathon/output/.scratch/vitest-json/zod-schema-recover-chain_oracle_p2p.json\n\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m"
+        },
+        "reward": 1,
+        "passedMatrixExpectation": true
+      },
+      "mutations": {
+        "total": 3,
+        "killed": 3,
+        "killRate": 1,
+        "results": [
+          {
+            "mutantId": "recover-skip-validate-with",
+            "description": "Ignore options.validateWith and accept invalid recovered values",
+            "killed": true,
+            "failedTests": 1,
+            "totalTests": 3
+          },
+          {
+            "mutantId": "recover-ignore-empty-strategies",
+            "description": "Skip throwing when strategies list is empty",
+            "killed": true,
+            "failedTests": 1,
+            "totalTests": 3
+          },
+          {
+            "mutantId": "recover-drop-on-recover-hook",
+            "description": "Forget to invoke onRecover hook after recovery",
+            "killed": true,
+            "failedTests": 1,
+            "totalTests": 3
+          }
+        ]
+      }
+    },
+    {
+      "taskId": "zod-registry-manifest",
+      "axis": "registry_introspection",
+      "baseCommit": "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653",
+      "nop": {
+        "featureTests": {
+          "exitCode": 1,
+          "passedFiles": 0,
+          "failedFiles": 1,
+          "totalTests": 3,
+          "passedTests": 0,
+          "failedTests": 3,
+          "typeErrors": 0,
+          "durationMs": 3268,
+          "rawSummary": "JSON report written to D:/hackathon/output/.scratch/vitest-json/zod-registry-manifest_nop_f2p.json\n\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m"
+        },
+        "regressionTests": {
+          "exitCode": 0,
+          "passedFiles": 10,
+          "failedFiles": 0,
+          "totalTests": 260,
+          "passedTests": 260,
+          "failedTests": 0,
+          "typeErrors": 0,
+          "durationMs": 4826,
+          "rawSummary": "JSON report written to D:/hackathon/output/.scratch/vitest-json/zod-registry-manifest_nop_p2p.json\n\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m"
+        },
+        "reward": 0,
+        "passedMatrixExpectation": true
+      },
+      "oracle": {
+        "featureTests": {
+          "exitCode": 0,
+          "passedFiles": 1,
+          "failedFiles": 0,
+          "totalTests": 3,
+          "passedTests": 3,
+          "failedTests": 0,
+          "typeErrors": 0,
+          "durationMs": 3396,
+          "rawSummary": "JSON report written to D:/hackathon/output/.scratch/vitest-json/zod-registry-manifest_oracle_f2p.json\n\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m"
+        },
+        "regressionTests": {
+          "exitCode": 0,
+          "passedFiles": 10,
+          "failedFiles": 0,
+          "totalTests": 260,
+          "passedTests": 260,
+          "failedTests": 0,
+          "typeErrors": 0,
+          "durationMs": 4677,
+          "rawSummary": "JSON report written to D:/hackathon/output/.scratch/vitest-json/zod-registry-manifest_oracle_p2p.json\n\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m\n\u001b[33mTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\u001b[39m"
+        },
+        "reward": 1,
+        "passedMatrixExpectation": true
+      },
+      "mutations": {
+        "total": 3,
+        "killed": 3,
+        "killRate": 1,
+        "results": [
+          {
+            "mutantId": "manifest-ignore-remove",
+            "description": "Forget to remove schema from _schemas in registry.remove()",
+            "killed": true,
+            "failedTests": 1,
+            "totalTests": 3
+          },
+          {
+            "mutantId": "manifest-skip-strict-ids-check",
+            "description": "Skip throwing when strictIds is true and an entry lacks an id",
+            "killed": true,
+            "failedTests": 1,
+            "totalTests": 3
+          },
+          {
+            "mutantId": "manifest-skip-sorting",
+            "description": "Skip deterministic lexicographical sorting of manifest entries",
+            "killed": true,
+            "failedTests": 2,
+            "totalTests": 3
+          }
+        ]
+      }
+    }
+  ],
+  "allPassed": true
+}
